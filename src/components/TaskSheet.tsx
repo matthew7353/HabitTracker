@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { attempt } from '../attempt';
 import type { Task } from '../data/db';
-import { taskColors } from '../data/sampleTasks';
+import { taskColors } from '../data/colors';
 import { archiveTask, createTasks, updateTask, type TaskInput } from '../data/store';
+import { ColorPicker } from './ColorPicker';
 import { Sheet } from './Sheet';
 import { Stepper } from './Stepper';
+import { TaskFace } from './TaskFace';
 
 const icons = ['⭐', '🏋️', '🚶', '📖', '🧹', '🍳', '💧', '🪥', '🛏️', '💊', '🧘', '💼', '🛒', '🐶'];
 
@@ -24,6 +26,8 @@ export function TaskSheet({ task, onClose }: TaskSheetProps) {
   });
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const change = (part: Partial<TaskInput>) => setInput((current) => ({ ...current, ...part }));
+
+  const preview = { ...input, name: input.name.trim() || 'Nazwa taska' };
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -80,22 +84,14 @@ export function TaskSheet({ task, onClose }: TaskSheetProps) {
           </label>
         </fieldset>
 
-        <fieldset>
-          <legend>Kolor</legend>
-          <div className="choices colors">
-            {taskColors.map(({ value, name }) => (
-              <button
-                key={value}
-                type="button"
-                className="choice color"
-                style={{ background: value }}
-                aria-label={name}
-                aria-pressed={value === input.color}
-                onClick={() => change({ color: value })}
-              />
-            ))}
-          </div>
-        </fieldset>
+        <ColorPicker color={input.color} onChange={(color) => change({ color })} />
+
+        <div className="preview" role="img" aria-label="Podgląd karty przed wykonaniem i po nim">
+          <span>Przed wykonaniem</span>
+          <TaskFace task={preview} count={0} />
+          <span>Po wykonaniu</span>
+          <TaskFace task={preview} count={preview.dailyLimit} />
+        </div>
 
         <Stepper
           label="Punkty za wykonanie"

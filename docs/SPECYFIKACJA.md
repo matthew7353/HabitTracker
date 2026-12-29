@@ -42,6 +42,7 @@ Aplikacja z podanej rolki to [Grit](https://apps.apple.com/us/app/grit-daily-hab
 **Taski**
 - Dodawanie, edycja, usuwanie i zmiana kolejności.
 - Pola: nazwa, ikona (emoji), kolor, punkty za jedno wykonanie (liczba całkowita 1–10), **limit wykonań dziennie** (1–20, domyślnie 1).
+- Kolor można wybrać z gotowych albo ustawić suwakami RGB. Formularz pokazuje podgląd karty przed wykonaniem (ciemniejsza) i po nim (pełny kolor), a kolor tekstu dobiera się sam, żeby był czytelny.
 - Przykład: „Umyć zęby”, 1 pkt, limit 2 razy dziennie, czyli maksymalnie 2 pkt na dzień.
 - Usunięcie wymaga potwierdzenia. Task znika z listy, ale zdobyte za niego punkty zostają w historii.
 
