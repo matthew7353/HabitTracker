@@ -144,7 +144,7 @@ Styl: ciemne tło, kolorowe karty, duże pola dotyku, język polski. Na dole trz
 - **Task:** statystyki, kalendarz wykonań i przejście do edycji.
 - **Formularz taska:** wysuwany od dołu, używany do dodawania i edycji; w trybie edycji zawiera usuwanie.
 - **Historia:** dotknięcie dnia otwiera **widok dnia** z tą samą listą tasków co „Dziś”, gdzie można dodać lub cofnąć wykonanie. Widać tam też zaliczone wtedy taski, które później usunięto.
-- **Ustawienia:** cel dzienny, kolejność tasków, eksport i import danych.
+- **Ustawienia:** cel dzienny, taski (edycja, usuwanie, kolejność), eksport i import danych.
 
 ## 6. Stack i sposób wdrożenia
 

@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { attempt } from '../attempt';
 import { BackupSection } from '../components/BackupSection';
 import { GoalSheet } from '../components/GoalSheet';
+import { TaskSheet } from '../components/TaskSheet';
 import { toDateKey } from '../data/dates';
-import { db } from '../data/db';
+import { db, type Task } from '../data/db';
 import { goalFor } from '../data/rules';
 import { getActiveTasks, moveTask } from '../data/store';
 import { checkForUpdate, type UpdateCheck } from '../updates';
@@ -19,6 +20,7 @@ const updateMessages: Record<UpdateCheck | 'checking', string> = {
 
 export function SettingsScreen({ status }: { status: AppStatus }) {
   const [editingGoal, setEditingGoal] = useState(false);
+  const [editedTask, setEditedTask] = useState<Task>();
   const [update, setUpdate] = useState<keyof typeof updateMessages>();
   const data = useLiveQuery(async () => ({
     tasks: await getActiveTasks(),
@@ -49,13 +51,21 @@ export function SettingsScreen({ status }: { status: AppStatus }) {
         </section>
       )}
 
-      {data && data.tasks.length > 1 && (
+      {data && data.tasks.length > 0 && (
         <section>
-          <h2>Kolejność tasków</h2>
+          <h2>Taski</h2>
           <ul className="card">
             {data.tasks.map((task, index) => (
               <li key={task.id} className="row order-row">
-                <span>{task.icon} {task.name}</span>
+                <button
+                  type="button"
+                  className="task-edit"
+                  aria-label={`${task.name}: edytuj lub usuń`}
+                  onClick={() => setEditedTask(task)}
+                >
+                  {task.icon} {task.name}
+                  <small>Edytuj lub usuń</small>
+                </button>
                 <button
                   type="button"
                   className="round"
@@ -108,6 +118,7 @@ export function SettingsScreen({ status }: { status: AppStatus }) {
       </section>
 
       {editingGoal && data && <GoalSheet goal={data.goal} onClose={() => setEditingGoal(false)} />}
+      {editedTask && <TaskSheet task={editedTask} onClose={() => setEditedTask(undefined)} />}
     </>
   );
 }
