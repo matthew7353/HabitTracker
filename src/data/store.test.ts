@@ -136,7 +136,9 @@ describe('nagrody', () => {
   it('zgłasza nowy poziom', async () => {
     const task = await addTask({ points: 10, dailyLimit: 20 });
     const levels = [];
-    for (let i = 0; i < 6; i += 1) levels.push((await store.addCompletion(task.id, today))!.newLevel);
-    expect(levels).toEqual([undefined, undefined, undefined, undefined, 2, undefined]);
+    for (let i = 0; i < 6; i += 1) levels.push((await store.addCompletion(task.id, today))!.levelUp);
+    expect(levels).toEqual([
+      undefined, undefined, undefined, undefined, { level: 2, progressBefore: 0.8 }, undefined,
+    ]);
   });
 });

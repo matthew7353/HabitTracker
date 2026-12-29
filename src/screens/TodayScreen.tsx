@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { attempt } from '../attempt';
 import { DayTasks } from '../components/DayTasks';
 import { GoalSheet } from '../components/GoalSheet';
+import { LevelProgress } from '../components/LevelProgress';
+import { Sheet } from '../components/Sheet';
 import { TaskSheet } from '../components/TaskSheet';
 import { inMonthLabel, monthOf } from '../data/dates';
 import { db } from '../data/db';
@@ -11,7 +13,7 @@ import { addSampleTasks, getActiveTasks, getMonthCompletions, getTotalPoints } f
 import type { AppStatus } from '../useAppStatus';
 import { useToday } from '../useToday';
 
-type OpenSheet = 'goal' | 'task' | null;
+type OpenSheet = 'goal' | 'level' | 'task' | null;
 
 export function TodayScreen({ status }: { status: AppStatus }) {
   const today = useToday();
@@ -35,7 +37,9 @@ export function TodayScreen({ status }: { status: AppStatus }) {
     <>
       <header className="today-header">
         <h1>Dziś</h1>
-        <span className="level-badge">⭐ Poziom {levelFor(total).level}</span>
+        <button type="button" className="level-badge" onClick={() => setSheet('level')}>
+          ⭐ Poziom {levelFor(total).level} ›
+        </button>
       </header>
 
       {import.meta.env.PROD && !status.offlineReady && (
@@ -87,6 +91,13 @@ export function TodayScreen({ status }: { status: AppStatus }) {
       </button>
 
       {sheet === 'goal' && <GoalSheet goal={goal} onClose={() => setSheet(null)} />}
+      {sheet === 'level' && (
+        <Sheet title="Twój poziom" onClose={() => setSheet(null)}>
+          <LevelProgress total={total} />
+          <p className="hint">Poziom rośnie z sumą wszystkich zdobytych punktów.</p>
+          <button type="button" className="primary wide" onClick={() => setSheet(null)}>Zamknij</button>
+        </Sheet>
+      )}
       {sheet === 'task' && <TaskSheet onClose={() => setSheet(null)} />}
     </>
   );

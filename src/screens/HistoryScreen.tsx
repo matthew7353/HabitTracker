@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { DaySheet } from '../components/DaySheet';
+import { LevelProgress } from '../components/LevelProgress';
 import { MonthCalendar, type DayMark } from '../components/MonthCalendar';
 import { inMonthLabel, monthOf } from '../data/dates';
 import { db } from '../data/db';
-import { countGoalDays, goalFor, levelFor, pointsByDate, sumPoints } from '../data/rules';
+import { countGoalDays, goalFor, pointsByDate, sumPoints } from '../data/rules';
 import { getMonthCompletions, getTotalPoints } from '../data/store';
 import { useToday } from '../useToday';
 
@@ -32,8 +33,6 @@ export function HistoryScreen() {
       });
     }
   }
-
-  const level = ready && levelFor(ready.total);
 
   return (
     <>
@@ -66,17 +65,9 @@ export function HistoryScreen() {
         </dl>
       )}
 
-      {ready && level && (
+      {ready && (
         <section className="card level">
-          <div className="level-row">
-            <strong>⭐ Poziom {level.level}</strong>
-            <span>{ready.total} / {level.next} pkt</span>
-          </div>
-          <progress
-            value={ready.total - level.from}
-            max={level.next - level.from}
-            aria-label={`Postęp do poziomu ${level.level + 1}`}
-          />
+          <LevelProgress total={ready.total} />
         </section>
       )}
 

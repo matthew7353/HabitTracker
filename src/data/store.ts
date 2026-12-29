@@ -47,11 +47,18 @@ export function moveTask(id: string, offset: -1 | 1): Promise<void> {
   });
 }
 
+export interface LevelUpResult {
+  /** Numer nowego poziomu. */
+  level: number;
+  /** Część poprzedniego poziomu ukończona przed tym wykonaniem, od 0 do 1. */
+  progressBefore: number;
+}
+
 export interface AddResult {
   /** To wykonanie przekroczyło próg celu dnia. */
   goalReached: boolean;
-  /** Numer poziomu, jeśli to wykonanie go podniosło. */
-  newLevel?: number;
+  /** Ustawione, jeśli to wykonanie podniosło poziom. */
+  levelUp?: LevelUpResult;
 }
 
 /** Dodaje jedno wykonanie. Zwraca undefined, gdy limit dnia jest już wykorzystany. */
@@ -74,10 +81,14 @@ export function addCompletion(taskId: string, date: string): Promise<AddResult |
       points: task.points,
       createdAt: now.toISOString(),
     });
+    const before = levelFor(total);
     const { level } = levelFor(total + task.points);
     return {
       goalReached: dayPoints < goal && dayPoints + task.points >= goal,
-      newLevel: level > levelFor(total).level ? level : undefined,
+      levelUp:
+        level > before.level
+          ? { level, progressBefore: (total - before.from) / (before.next - before.from) }
+          : undefined,
     };
   });
 }

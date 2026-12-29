@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { attempt } from '../attempt';
 import type { Completion, Task } from '../data/db';
-import { addCompletion, undoCompletion } from '../data/store';
+import { addCompletion, undoCompletion, type AddResult } from '../data/store';
 import { Celebration } from './Celebration';
+import { LevelUp } from './LevelUp';
 import { TaskCard } from './TaskCard';
 import { TaskDetails } from './TaskDetails';
 
@@ -17,7 +18,7 @@ interface DayTasksProps {
 export function DayTasks({ date, tasks, completions }: DayTasksProps) {
   const [openTaskId, setOpenTaskId] = useState<string>();
   const [gain, setGain] = useState({ taskId: '', id: 0 });
-  const [celebration, setCelebration] = useState<{ id: number; message: string }>();
+  const [celebration, setCelebration] = useState<{ id: number; result: AddResult }>();
   const activeIds = new Set(tasks.map((task) => task.id));
   const removed = completions.filter((completion) => !activeIds.has(completion.taskId));
 
@@ -26,11 +27,7 @@ export function DayTasks({ date, tasks, completions }: DayTasksProps) {
     if (!result) return;
     const id = performance.now();
     setGain({ taskId, id });
-    const messages = [
-      result.goalReached && 'Cel osiągnięty! 🎉',
-      result.newLevel && `Nowy poziom: ${result.newLevel} ⭐`,
-    ].filter(Boolean);
-    if (messages.length > 0) setCelebration({ id, message: messages.join(' ') });
+    if (result.goalReached || result.levelUp) setCelebration({ id, result });
   }
 
   return (
@@ -63,13 +60,16 @@ export function DayTasks({ date, tasks, completions }: DayTasksProps) {
         </section>
       )}
 
-      {celebration && (
-        <Celebration
+      {celebration && (celebration.result.levelUp ? (
+        <LevelUp
           key={celebration.id}
-          message={celebration.message}
+          levelUp={celebration.result.levelUp}
+          goalReached={celebration.result.goalReached}
           onEnd={() => setCelebration(undefined)}
         />
-      )}
+      ) : (
+        <Celebration key={celebration.id} onEnd={() => setCelebration(undefined)} />
+      ))}
       {openTaskId && <TaskDetails taskId={openTaskId} onClose={() => setOpenTaskId(undefined)} />}
     </>
   );

@@ -64,7 +64,8 @@ Aplikacja z podanej rolki to [Grit](https://apps.apple.com/us/app/grit-daily-hab
 **Nagrody**
 - Drobna animacja po każdym wykonaniu, konfetti po osiągnięciu celu dnia.
 - **Punkty zdobyte w miesiącu**, widoczne na ekranie głównym i w historii.
-- Poziom rosnący wraz z sumą wszystkich punktów, widoczny na ekranie głównym.
+- Poziom rosnący wraz z sumą wszystkich punktów, widoczny na ekranie głównym. Dotknięcie go pokazuje postęp do następnego.
+- Awans na nowy poziom ma własną animację: pierścień dopełnia się do końca, a stary numer zmienia się w nowy.
 
 **Historia i dane**
 - Kalendarz miesiąca z liczbą punktów każdego dnia i wyróżnieniem dni z osiągniętym celem.
