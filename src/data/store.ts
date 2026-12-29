@@ -1,6 +1,7 @@
 import Dexie from 'dexie';
 import { toDateKey } from './dates';
 import { db, type Completion, type Task } from './db';
+import { goalFor, levelFor, sumPoints } from './rules';
 import { sampleTasks } from './sampleTasks';
 
 export type TaskInput = Pick<Task, 'name' | 'icon' | 'color' | 'points' | 'dailyLimit'>;
@@ -46,14 +47,24 @@ export function moveTask(id: string, offset: -1 | 1): Promise<void> {
   });
 }
 
-/** Dodaje jedno wykonanie. Zwraca false, gdy limit dnia jest już wykorzystany. */
-export function addCompletion(taskId: string, date: string): Promise<boolean> {
-  return db.transaction('rw', db.tasks, db.completions, async () => {
+export interface AddResult {
+  /** To wykonanie przekroczyło próg celu dnia. */
+  goalReached: boolean;
+  /** Numer poziomu, jeśli to wykonanie go podniosło. */
+  newLevel?: number;
+}
+
+/** Dodaje jedno wykonanie. Zwraca undefined, gdy limit dnia jest już wykorzystany. */
+export function addCompletion(taskId: string, date: string): Promise<AddResult | undefined> {
+  return db.transaction('rw', db.tasks, db.completions, db.goals, async () => {
     const now = new Date();
     const task = await db.tasks.get(taskId);
-    if (!task || task.archivedAt || date > toDateKey(now)) return false;
+    if (!task || task.archivedAt || date > toDateKey(now)) return undefined;
     const done = await db.completions.where({ taskId, date }).count();
-    if (done >= task.dailyLimit) return false;
+    if (done >= task.dailyLimit) return undefined;
+    const total = await getTotalPoints();
+    const dayPoints = sumPoints(await db.completions.where({ date }).toArray());
+    const goal = goalFor(date, await db.goals.toArray());
     await db.completions.add({
       id: crypto.randomUUID(),
       taskId,
@@ -63,7 +74,11 @@ export function addCompletion(taskId: string, date: string): Promise<boolean> {
       points: task.points,
       createdAt: now.toISOString(),
     });
-    return true;
+    const { level } = levelFor(total + task.points);
+    return {
+      goalReached: dayPoints < goal && dayPoints + task.points >= goal,
+      newLevel: level > levelFor(total).level ? level : undefined,
+    };
   });
 }
 
@@ -90,4 +105,8 @@ export function getTaskCompletions(taskId: string): Promise<Completion[]> {
     .where('[taskId+date]')
     .between([taskId, Dexie.minKey], [taskId, Dexie.maxKey])
     .toArray();
+}
+
+export async function getTotalPoints(): Promise<number> {
+  return sumPoints(await db.completions.toArray());
 }

@@ -6,8 +6,8 @@ import { GoalSheet } from '../components/GoalSheet';
 import { TaskSheet } from '../components/TaskSheet';
 import { inMonthLabel, monthOf } from '../data/dates';
 import { db } from '../data/db';
-import { goalFor, sumPoints } from '../data/rules';
-import { addSampleTasks, getActiveTasks, getMonthCompletions } from '../data/store';
+import { goalFor, levelFor, sumPoints } from '../data/rules';
+import { addSampleTasks, getActiveTasks, getMonthCompletions, getTotalPoints } from '../data/store';
 import type { AppStatus } from '../useAppStatus';
 import { useToday } from '../useToday';
 
@@ -20,11 +20,12 @@ export function TodayScreen({ status }: { status: AppStatus }) {
     tasks: await getActiveTasks(),
     monthCompletions: await getMonthCompletions(monthOf(today)),
     goal: goalFor(today, await db.goals.toArray()),
+    total: await getTotalPoints(),
   }), [today]);
 
   if (!data) return <h1>Dziś</h1>;
 
-  const { tasks, monthCompletions, goal } = data;
+  const { tasks, monthCompletions, goal, total } = data;
   const completions = monthCompletions.filter((completion) => completion.date === today);
   const points = sumPoints(completions);
   const reached = points >= goal;
@@ -32,7 +33,10 @@ export function TodayScreen({ status }: { status: AppStatus }) {
 
   return (
     <>
-      <h1>Dziś</h1>
+      <header className="today-header">
+        <h1>Dziś</h1>
+        <span className="level-badge">⭐ Poziom {levelFor(total).level}</span>
+      </header>
 
       {import.meta.env.PROD && !status.offlineReady && (
         <p className="notice">Pobieram pliki do pracy bez internetu. Nie zamykaj jeszcze aplikacji.</p>

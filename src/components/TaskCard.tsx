@@ -4,17 +4,22 @@ import { TaskFace } from './TaskFace';
 interface TaskCardProps {
   task: Task;
   count: number;
+  /** Zmienia się po każdym dodanym wykonaniu i uruchamia animację. */
+  gainId?: number;
   onAdd: () => void;
   onUndo: () => void;
   onOpen: () => void;
 }
 
-export function TaskCard({ task, count, onAdd, onUndo, onOpen }: TaskCardProps) {
+export function TaskCard({ task, count, gainId, onAdd, onUndo, onOpen }: TaskCardProps) {
   const full = count >= task.dailyLimit;
 
   return (
     <li className="task">
       <TaskFace task={task} count={count} />
+      {gainId !== undefined && (
+        <span key={gainId} className="gain" aria-hidden="true">+{task.points}</span>
+      )}
       <div className="task-buttons">
         <button
           type="button"

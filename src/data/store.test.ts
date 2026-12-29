@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toDateKey } from './dates';
 import { db } from './db';
-import { countGoalDays, goalFor, pointsByDate, sumPoints } from './rules';
+import { countGoalDays, goalFor, levelFor, pointsByDate, sumPoints } from './rules';
 import * as store from './store';
 
 const input = { name: 'Umyć zęby', icon: '🪥', color: '#0f766e', points: 1, dailyLimit: 2 };
@@ -37,9 +37,9 @@ describe('wykonania', () => {
 
   it('liczy limit osobno dla każdego dnia i nie pozwala na przyszłość', async () => {
     const task = await addTask({ dailyLimit: 1 });
-    expect(await store.addCompletion(task.id, today)).toBe(true);
-    expect(await store.addCompletion(task.id, '2026-12-28')).toBe(true);
-    expect(await store.addCompletion(task.id, '2026-12-30')).toBe(false);
+    expect(await store.addCompletion(task.id, today)).toBeDefined();
+    expect(await store.addCompletion(task.id, '2026-12-28')).toBeDefined();
+    expect(await store.addCompletion(task.id, '2026-12-30')).toBeUndefined();
   });
 
   it('cofa ostatnie wykonanie tylko z wybranego dnia', async () => {
@@ -61,7 +61,7 @@ describe('wykonania', () => {
     await store.archiveTask(task.id);
     expect(await store.getActiveTasks()).toEqual([]);
     expect(await db.completions.toArray()).toMatchObject([{ taskName: 'Umyć zęby', points: 1 }]);
-    expect(await store.addCompletion(task.id, today)).toBe(false);
+    expect(await store.addCompletion(task.id, today)).toBeUndefined();
   });
 });
 
@@ -116,5 +116,27 @@ describe('historia', () => {
       { effectiveFrom: '2026-12-01', points: 10 },
       ...(await db.goals.toArray()),
     ])).toBe(2);
+  });
+});
+
+describe('nagrody', () => {
+  it('liczy progi poziomów', () => {
+    const levels = [0, 49, 50, 149, 150, 300, 500].map((points) => levelFor(points).level);
+    expect(levels).toEqual([1, 1, 2, 2, 3, 4, 5]);
+    expect(levelFor(214)).toEqual({ level: 3, from: 150, next: 300 });
+  });
+
+  it('zgłasza cel tylko przy wykonaniu, które go przekracza', async () => {
+    const task = await addTask({ points: 4, dailyLimit: 20 });
+    const reached = [];
+    for (let i = 0; i < 4; i += 1) reached.push((await store.addCompletion(task.id, today))!.goalReached);
+    expect(reached).toEqual([false, false, true, false]);
+  });
+
+  it('zgłasza nowy poziom', async () => {
+    const task = await addTask({ points: 10, dailyLimit: 20 });
+    const levels = [];
+    for (let i = 0; i < 6; i += 1) levels.push((await store.addCompletion(task.id, today))!.newLevel);
+    expect(levels).toEqual([undefined, undefined, undefined, undefined, 2, undefined]);
   });
 });

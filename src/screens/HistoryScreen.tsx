@@ -4,8 +4,8 @@ import { DaySheet } from '../components/DaySheet';
 import { MonthCalendar, type DayMark } from '../components/MonthCalendar';
 import { inMonthLabel, monthOf } from '../data/dates';
 import { db } from '../data/db';
-import { countGoalDays, goalFor, pointsByDate, sumPoints } from '../data/rules';
-import { getMonthCompletions } from '../data/store';
+import { countGoalDays, goalFor, levelFor, pointsByDate, sumPoints } from '../data/rules';
+import { getMonthCompletions, getTotalPoints } from '../data/store';
 import { useToday } from '../useToday';
 
 export function HistoryScreen() {
@@ -16,7 +16,7 @@ export function HistoryScreen() {
     month,
     completions: await getMonthCompletions(month),
     goals: await db.goals.toArray(),
-    total: sumPoints(await db.completions.toArray()),
+    total: await getTotalPoints(),
   }), [month]);
 
   // Do czasu wczytania nowego miesiąca nie pokazujemy liczb z poprzedniego.
@@ -32,6 +32,8 @@ export function HistoryScreen() {
       });
     }
   }
+
+  const level = ready && levelFor(ready.total);
 
   return (
     <>
@@ -62,6 +64,20 @@ export function HistoryScreen() {
             <dd>{ready.total} pkt</dd>
           </div>
         </dl>
+      )}
+
+      {ready && level && (
+        <section className="card level">
+          <div className="level-row">
+            <strong>⭐ Poziom {level.level}</strong>
+            <span>{ready.total} / {level.next} pkt</span>
+          </div>
+          <progress
+            value={ready.total - level.from}
+            max={level.next - level.from}
+            aria-label={`Postęp do poziomu ${level.level + 1}`}
+          />
+        </section>
       )}
 
       {openDate && <DaySheet date={openDate} onClose={() => setOpenDate(undefined)} />}

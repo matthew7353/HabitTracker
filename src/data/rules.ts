@@ -22,3 +22,19 @@ export function countGoalDays(completions: Completion[], goals: GoalChange[]): n
   return [...pointsByDate(completions)].filter(([date, points]) => points >= goalFor(date, goals))
     .length;
 }
+
+export interface Level {
+  level: number;
+  /** Suma punktów, od której zaczyna się ten poziom. */
+  from: number;
+  /** Suma punktów potrzebna na kolejny poziom. */
+  next: number;
+}
+
+/** Poziom L wymaga łącznie 25 × L × (L − 1) punktów. */
+export function levelFor(totalPoints: number): Level {
+  const threshold = (level: number) => 25 * level * (level - 1);
+  let level = 1;
+  while (threshold(level + 1) <= totalPoints) level += 1;
+  return { level, from: threshold(level), next: threshold(level + 1) };
+}

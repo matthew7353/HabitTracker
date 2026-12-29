@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { attempt } from '../attempt';
+import { BackupSection } from '../components/BackupSection';
 import { GoalSheet } from '../components/GoalSheet';
 import { toDateKey } from '../data/dates';
 import { db } from '../data/db';
@@ -64,6 +65,8 @@ export function SettingsScreen({ status }: { status: AppStatus }) {
           </ul>
         </section>
       )}
+
+      <BackupSection />
 
       <section>
         <h2>Stan aplikacji</h2>

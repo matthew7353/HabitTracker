@@ -1,6 +1,6 @@
 # HabitTracker: specyfikacja
 
-Status: **wersja 3, zaakceptowana** (2026-12-29). Gotowe kroki 1–3 z [planu prac](#8-plan-prac).
+Status: **wersja 3, zaakceptowana** (2026-12-29). Gotowe kroki 1–4 (całe MVP) z [planu prac](#8-plan-prac).
 Podsumowanie ustaleń jest w [sekcji 9](#9-decyzje).
 
 ## 1. Cel
