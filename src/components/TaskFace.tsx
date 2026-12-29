@@ -5,14 +5,14 @@ import { textColorOn } from '../data/colors';
 type FaceTask = Pick<Task, 'name' | 'icon' | 'color' | 'points' | 'dailyLimit'>;
 
 /**
- * Wygląd karty, bez obsługi dotyku. Warstwa w pełnym kolorze odsłania się nad ciemniejszą
- * wraz z kolejnymi wykonaniami. Każda ma własny kolor tekstu, żeby był czytelny na obu.
+ * Wygląd karty, bez obsługi dotyku. Pierwsze wykonanie odsłania warstwę w pełnym kolorze,
+ * drugie dodaje obramówkę, a kolejne nie zmieniają już wyglądu poza licznikiem.
+ * Każda warstwa ma własny kolor tekstu, żeby był czytelny na obu.
  */
 export function TaskFace({ task, count }: { task: FaceTask; count: number }) {
   const style = {
     '--task-color': task.color,
     '--task-text': textColorOn(task.color),
-    '--done': Math.min(count / task.dailyLimit, 1),
   } as CSSProperties;
 
   const content = (
@@ -29,9 +29,9 @@ export function TaskFace({ task, count }: { task: FaceTask; count: number }) {
   );
 
   return (
-    <div className="task-face" style={style} aria-hidden="true">
+    <div className={count >= 2 ? 'task-face repeated' : 'task-face'} style={style} aria-hidden="true">
       <div className="task-layer">{content}</div>
-      <div className="task-layer done">{content}</div>
+      <div className={count > 0 ? 'task-layer full visible' : 'task-layer full'}>{content}</div>
     </div>
   );
 }

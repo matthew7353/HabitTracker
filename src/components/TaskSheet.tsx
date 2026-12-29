@@ -87,11 +87,17 @@ export function TaskSheet({ task, onClose, onRemoved }: TaskSheetProps) {
 
         <ColorPicker color={input.color} onChange={(color) => change({ color })} />
 
-        <div className="preview" role="img" aria-label="Podgląd karty przed wykonaniem i po nim">
+        <div className="preview" role="img" aria-label="Podgląd karty przed wykonaniem i po wykonaniu">
           <span>Przed wykonaniem</span>
           <TaskFace task={preview} count={0} />
           <span>Po wykonaniu</span>
-          <TaskFace task={preview} count={preview.dailyLimit} />
+          <TaskFace task={preview} count={1} />
+          {preview.dailyLimit > 1 && (
+            <>
+              <span>Po drugim wykonaniu</span>
+              <TaskFace task={preview} count={2} />
+            </>
+          )}
         </div>
 
         <Stepper

@@ -49,6 +49,7 @@ Aplikacja z podanej rolki to [Grit](https://apps.apple.com/us/app/grit-daily-hab
 **Zaliczanie**
 - Ekran główny pokazuje wszystkie taski jako listę „co dziś zrobiłeś?” oraz postęp, np. `7 / 10 pkt`.
 - Dotknięcie taska dodaje jedno wykonanie i pełną liczbę punktów. Licznik na karcie pokazuje np. `1/2`.
+- Pierwsze wykonanie wypełnia całą kartę pełnym kolorem, drugie dodaje obramówkę w odcieniu taska, a trzecie i kolejne dają tylko efekt kliknięcia i zmieniają licznik.
 - Po osiągnięciu limitu karta jest oznaczona jako ukończona i kolejne dotknięcia nic nie dodają.
 - Przycisk `−`, widoczny po pierwszym wykonaniu, cofa ostatnie wykonanie z tego dnia.
 - Punkty ponad cel liczą się normalnie, np. `13 / 10`.
