@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toDateKey } from './dates';
 import { db } from './db';
-import { goalFor, sumPoints } from './rules';
+import { countGoalDays, goalFor, pointsByDate, sumPoints } from './rules';
 import * as store from './store';
 
 const input = { name: 'Umyć zęby', icon: '🪥', color: '#0f766e', points: 1, dailyLimit: 2 };
@@ -87,5 +87,34 @@ describe('cel', () => {
     expect(goalFor('2026-12-30', goals)).toBe(10);
     expect(goalFor('2026-12-31', goals)).toBe(7);
     expect(goalFor('2027-01-15', goals)).toBe(7);
+  });
+});
+
+describe('historia', () => {
+  it('uzupełnienie minionego dnia trafia do jego miesiąca i statystyk taska', async () => {
+    const task = await addTask({ points: 3 });
+    const other = await addTask();
+    for (const date of ['2026-11-30', '2026-12-01', '2026-12-01', '2026-12-29'])
+      await store.addCompletion(task.id, date);
+    await store.addCompletion(other.id, '2026-12-01');
+
+    const december = await store.getMonthCompletions('2026-12');
+    expect(sumPoints(december)).toBe(10);
+    expect(pointsByDate(december).get('2026-12-01')).toBe(7);
+    expect((await store.getTaskCompletions(task.id)).map((c) => c.date)).toEqual([
+      '2026-11-30', '2026-12-01', '2026-12-01', '2026-12-29',
+    ]);
+  });
+
+  it('liczy dni z celem według celu z danego dnia', async () => {
+    const task = await addTask({ points: 5, dailyLimit: 2 });
+    for (const date of ['2026-12-28', '2026-12-28', '2026-12-27', '2026-12-29'])
+      await store.addCompletion(task.id, date);
+    await store.setGoal(5);
+    // 27: 5/10, 28: 10/10, 29: 5/5
+    expect(countGoalDays(await db.completions.toArray(), [
+      { effectiveFrom: '2026-12-01', points: 10 },
+      ...(await db.goals.toArray()),
+    ])).toBe(2);
   });
 });

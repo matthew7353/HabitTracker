@@ -14,9 +14,10 @@ interface TaskSheetProps {
   /** Brak oznacza dodawanie nowego taska. */
   task?: Task;
   onClose: () => void;
+  onRemoved?: () => void;
 }
 
-export function TaskSheet({ task, onClose }: TaskSheetProps) {
+export function TaskSheet({ task, onClose, onRemoved }: TaskSheetProps) {
   const [input, setInput] = useState<TaskInput>({
     name: task?.name ?? '',
     icon: task?.icon ?? icons[0]!,
@@ -37,7 +38,7 @@ export function TaskSheet({ task, onClose }: TaskSheetProps) {
   }
 
   async function remove() {
-    if (task && (await attempt(archiveTask(task.id)))) onClose();
+    if (task && (await attempt(archiveTask(task.id)))) (onRemoved ?? onClose)();
   }
 
   return (

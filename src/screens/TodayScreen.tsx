@@ -1,29 +1,31 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { attempt } from '../attempt';
+import { DayTasks } from '../components/DayTasks';
 import { GoalSheet } from '../components/GoalSheet';
-import { TaskCard } from '../components/TaskCard';
 import { TaskSheet } from '../components/TaskSheet';
-import { db, type Task } from '../data/db';
+import { inMonthLabel, monthOf } from '../data/dates';
+import { db } from '../data/db';
 import { goalFor, sumPoints } from '../data/rules';
-import { addCompletion, addSampleTasks, getActiveTasks, undoCompletion } from '../data/store';
+import { addSampleTasks, getActiveTasks, getMonthCompletions } from '../data/store';
 import type { AppStatus } from '../useAppStatus';
 import { useToday } from '../useToday';
 
-type OpenSheet = { type: 'goal' } | { type: 'task'; task?: Task } | null;
+type OpenSheet = 'goal' | 'task' | null;
 
 export function TodayScreen({ status }: { status: AppStatus }) {
   const today = useToday();
   const [sheet, setSheet] = useState<OpenSheet>(null);
   const data = useLiveQuery(async () => ({
     tasks: await getActiveTasks(),
-    completions: await db.completions.where({ date: today }).toArray(),
+    monthCompletions: await getMonthCompletions(monthOf(today)),
     goal: goalFor(today, await db.goals.toArray()),
   }), [today]);
 
   if (!data) return <h1>Dziś</h1>;
 
-  const { tasks, completions, goal } = data;
+  const { tasks, monthCompletions, goal } = data;
+  const completions = monthCompletions.filter((completion) => completion.date === today);
   const points = sumPoints(completions);
   const reached = points >= goal;
   const available = tasks.reduce((sum, task) => sum + task.points * task.dailyLimit, 0);
@@ -37,7 +39,7 @@ export function TodayScreen({ status }: { status: AppStatus }) {
       )}
 
       <section className="progress-card" aria-label="Postęp dnia">
-        <button type="button" className="goal" onClick={() => setSheet({ type: 'goal' })}>
+        <button type="button" className="goal" onClick={() => setSheet('goal')}>
           <strong>{points}</strong>
           <span> / {goal} pkt</span>
           <span className="goal-edit">Zmień cel</span>
@@ -51,6 +53,10 @@ export function TodayScreen({ status }: { status: AppStatus }) {
         <p className="hint" aria-live="polite">
           {reached ? 'Cel na dziś osiągnięty! 🎉' : `Do celu: ${goal - points} pkt`}
         </p>
+        <p className="month-points">
+          <span>{inMonthLabel(monthOf(today))}</span>
+          <strong>{sumPoints(monthCompletions)} pkt</strong>
+        </p>
       </section>
 
       {tasks.length === 0 ? (
@@ -63,18 +69,7 @@ export function TodayScreen({ status }: { status: AppStatus }) {
       ) : (
         <>
           <h2>Co dziś zrobiłeś?</h2>
-          <ul className="tasks">
-            {tasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                count={completions.filter((completion) => completion.taskId === task.id).length}
-                onAdd={() => attempt(addCompletion(task.id, today))}
-                onUndo={() => attempt(undoCompletion(task.id, today))}
-                onOpen={() => setSheet({ type: 'task', task })}
-              />
-            ))}
-          </ul>
+          <DayTasks date={today} tasks={tasks} completions={completions} />
           {available < goal && (
             <p className="hint">
               Wszystkie taski dają razem {available} pkt. Dodaj kolejne albo zmniejsz cel.
@@ -83,12 +78,12 @@ export function TodayScreen({ status }: { status: AppStatus }) {
         </>
       )}
 
-      <button type="button" className="primary wide" onClick={() => setSheet({ type: 'task' })}>
+      <button type="button" className="primary wide" onClick={() => setSheet('task')}>
         + Dodaj task
       </button>
 
-      {sheet?.type === 'goal' && <GoalSheet goal={goal} onClose={() => setSheet(null)} />}
-      {sheet?.type === 'task' && <TaskSheet task={sheet.task} onClose={() => setSheet(null)} />}
+      {sheet === 'goal' && <GoalSheet goal={goal} onClose={() => setSheet(null)} />}
+      {sheet === 'task' && <TaskSheet onClose={() => setSheet(null)} />}
     </>
   );
 }

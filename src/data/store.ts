@@ -1,5 +1,6 @@
+import Dexie from 'dexie';
 import { toDateKey } from './dates';
-import { db, type Task } from './db';
+import { db, type Completion, type Task } from './db';
 import { sampleTasks } from './sampleTasks';
 
 export type TaskInput = Pick<Task, 'name' | 'icon' | 'color' | 'points' | 'dailyLimit'>;
@@ -77,4 +78,16 @@ export function undoCompletion(taskId: string, date: string): Promise<void> {
 /** Zmienia cel od dziś; wcześniejsze dni zachowują swój cel. */
 export async function setGoal(points: number): Promise<void> {
   await db.goals.put({ effectiveFrom: toDateKey(new Date()), points });
+}
+
+export function getMonthCompletions(month: string): Promise<Completion[]> {
+  return db.completions.where('date').between(`${month}-01`, `${month}-31`, true, true).toArray();
+}
+
+/** Wszystkie wykonania taska, od najstarszego dnia. */
+export function getTaskCompletions(taskId: string): Promise<Completion[]> {
+  return db.completions
+    .where('[taskId+date]')
+    .between([taskId, Dexie.minKey], [taskId, Dexie.maxKey])
+    .toArray();
 }

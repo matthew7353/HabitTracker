@@ -28,7 +28,7 @@ export function TaskCard({ task, count, onAdd, onUndo, onOpen }: TaskCardProps) 
         {count > 0 && (
           <button type="button" className="task-side" aria-label={`Cofnij: ${task.name}`} onClick={onUndo} />
         )}
-        <button type="button" className="task-side" aria-label={`Edytuj: ${task.name}`} onClick={onOpen} />
+        <button type="button" className="task-side" aria-label={`Szczegóły: ${task.name}`} onClick={onOpen} />
       </div>
     </li>
   );

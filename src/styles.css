@@ -406,8 +406,22 @@ progress.reached::-webkit-progress-value {
   }
 }
 
-.sheet-title {
+.sheet.full {
+  height: 100dvh;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   margin-bottom: 1rem;
+}
+
+.sheet-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
   color: var(--text);
   font-size: 1.25rem;
   outline: none;
@@ -551,4 +565,85 @@ legend {
     animation-duration: 0s !important;
     transition: none !important;
   }
+}
+
+.month-points {
+  display: flex;
+  justify-content: space-between;
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.day-points {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.day-points strong {
+  font-size: 2rem;
+}
+
+.removed {
+  margin-top: 1.25rem;
+}
+
+/* Karta wewnątrz panelu ma ciemniejsze tło niż panel. */
+.card.inset,
+.sheet .removed .card {
+  background: var(--bg);
+}
+
+/* Kalendarz */
+.calendar {
+  margin-top: 1.25rem;
+}
+
+.screen > section > .calendar {
+  margin-top: 0;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.weekday {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.7rem;
+  background: none;
+  color: inherit;
+}
+
+.day small {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.day small:empty {
+  display: none;
+}
+
+.day[aria-current='date'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
