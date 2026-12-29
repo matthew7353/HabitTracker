@@ -11,6 +11,7 @@ Wymaga Node.js 22.12 lub nowszego.
 ```powershell
 npm install
 npm run dev       # wersja deweloperska
+npm test          # testy zasad punktów i zapisu danych
 npm run build     # sprawdzenie typów i wersja produkcyjna w dist/
 npm run preview   # podgląd wersji produkcyjnej, z trybem offline
 ```

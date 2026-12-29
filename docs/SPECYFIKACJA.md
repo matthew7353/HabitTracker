@@ -1,6 +1,6 @@
 # HabitTracker: specyfikacja
 
-Status: **wersja 3, do akceptacji** (2026-12-29). Kod jeszcze nie powstał.
+Status: **wersja 3, zaakceptowana** (2026-12-29). Gotowe kroki 1 i 2 z [planu prac](#8-plan-prac).
 Podsumowanie ustaleń jest w [sekcji 9](#9-decyzje).
 
 ## 1. Cel
