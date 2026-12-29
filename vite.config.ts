@@ -11,7 +11,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Rejestracją i odświeżaniem strony zajmuje się src/updates.ts.
+      injectRegister: false,
+      workbox: { skipWaiting: true, clientsClaim: true },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'HabitTracker',

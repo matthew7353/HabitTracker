@@ -7,10 +7,19 @@ import { toDateKey } from '../data/dates';
 import { db } from '../data/db';
 import { goalFor } from '../data/rules';
 import { getActiveTasks, moveTask } from '../data/store';
+import { checkForUpdate, type UpdateCheck } from '../updates';
 import type { AppStatus } from '../useAppStatus';
+
+const updateMessages: Record<UpdateCheck | 'checking', string> = {
+  checking: 'Sprawdzam…',
+  latest: 'Masz najnowszą wersję.',
+  updating: 'Pobieram nową wersję. Aplikacja zaraz się odświeży.',
+  failed: 'Nie udało się pobrać aktualizacji. Połącz się z internetem i spróbuj ponownie.',
+};
 
 export function SettingsScreen({ status }: { status: AppStatus }) {
   const [editingGoal, setEditingGoal] = useState(false);
+  const [update, setUpdate] = useState<keyof typeof updateMessages>();
   const data = useLiveQuery(async () => ({
     tasks: await getActiveTasks(),
     goal: goalFor(toDateKey(new Date()), await db.goals.toArray()),
@@ -20,6 +29,11 @@ export function SettingsScreen({ status }: { status: AppStatus }) {
     ['Gotowa do pracy offline', status.offlineReady],
     ['Trwały zapis danych', status.persisted],
   ] as const;
+
+  async function check() {
+    setUpdate('checking');
+    setUpdate(await checkForUpdate(() => setUpdate('updating')));
+  }
 
   return (
     <>
@@ -82,6 +96,15 @@ export function SettingsScreen({ status }: { status: AppStatus }) {
             <dd>{__APP_VERSION__}</dd>
           </div>
         </dl>
+        <button
+          type="button"
+          className="secondary wide"
+          disabled={update === 'checking'}
+          onClick={check}
+        >
+          Sprawdź aktualizacje
+        </button>
+        <p className="hint" role="status">{update && updateMessages[update]}</p>
       </section>
 
       {editingGoal && data && <GoalSheet goal={data.goal} onClose={() => setEditingGoal(false)} />}

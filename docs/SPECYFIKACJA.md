@@ -178,7 +178,7 @@ Przejście później na React Native pozwoli zachować logikę i model danych, a
 1. Kod trafia na GitHub, a GitHub Actions buduje i publikuje aplikację.
 2. Na iPhonie otwierasz jej adres w Safari.
 3. Wybierasz **Udostępnij → Do ekranu początkowego**.
-4. Uruchamiasz ją z ikony. Kolejne wersje pobierają się same, gdy jest internet.
+4. Uruchamiasz ją z ikony. Kolejne wersje pobierają się i włączają same, gdy jest internet. Jeśli otwarty jest formularz lub inny panel, aplikacja czeka z odświeżeniem na jego zamknięcie.
 
 Hosting udostępnia **tylko kod aplikacji**. Taski, punkty i historia nie opuszczają telefonu, chyba że sam wyeksportujesz kopię.
 

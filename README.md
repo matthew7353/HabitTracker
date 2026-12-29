@@ -21,4 +21,4 @@ npm run preview   # podgląd wersji produkcyjnej, z trybem offline
 1. Otwórz opublikowany adres w Safari.
 2. Wybierz **Udostępnij → Do ekranu początkowego**.
 
-Każdy push do `main` publikuje nową wersję na GitHub Pages.
+Każdy push do `main` publikuje nową wersję na GitHub Pages. Aplikacja sprawdza aktualizacje przy każdym otwarciu i sama przechodzi na nową wersję.
